@@ -1,0 +1,275 @@
+import React, { useState } from 'react';
+import './health-education.css';
+
+const commonSymptoms = [
+  { id: 'cramps', label: 'Cramps' },
+  { id: 'bloating', label: 'Bloating' },
+  { id: 'fatigue', label: 'Fatigue' },
+  { id: 'headaches', label: 'Headaches' },
+  { id: 'moodSwings', label: 'Mood Swings' },
+];
+
+const foodsToEat = [
+  "Spinach",
+  "Kale",
+  "Broccoli",
+  "Cabbage",
+  "Quinoa",
+  "Brown rice",
+  "Oats",
+  "Barley",
+  "Lentils",
+  "Chickpeas",
+  "Black beans",
+  "Kidney beans",
+  "Salmon",
+  "Sardines",
+  "Tuna",
+  "Mackerel",
+  "Walnuts",
+  "Almonds",
+  "Flaxseeds",
+  "Chia seeds",
+  "Pumpkin seeds",
+  "Sunflower seeds",
+  "Cashews",
+  "Hazelnuts",
+  "Eggs",
+  "Greek yogurt",
+  "Milk (low-fat)",
+  "Cottage cheese",
+  "Tofu",
+  "Tempeh",
+  "Dark chocolate (70%+)",
+  "Watermelon",
+  "Cucumber",
+  "Oranges",
+  "Apples",
+  "Bananas",
+  "Pears",
+  "Blueberries",
+  "Strawberries",
+  "Raspberries",
+  "Avocado",
+  "Sweet potatoes",
+  "Carrots",
+  "Beets",
+  "Tomatoes",
+  "Bell peppers",
+  "Zucchini",
+  "Mushrooms",
+  "Herbal teas","ginger", "peppermint", "chamomile",
+  "Coconut water"
+];
+
+const foodsToAvoid = [
+  "Processed meats", "sausages", "bacon", " hot dogs",
+  "Fried foods","fries"," pakoras", "samosas",
+  "Fast food burgers",
+  "Packaged chips",
+  "Pizza",
+  "Sugary cereals",
+  "Pastries",
+  "Cakes",
+  "Candy",
+  "Ice cream",
+  "White bread",
+  "Refined pasta",
+  "Soda","soft drinks",
+  "Energy drinks",
+  "Excess caffeine","caffeine",
+  "Alcohol",
+  "Processed cheese slices",
+  "High-sodium instant noodles",
+  "Pickles",
+  "Red meat",
+  "Butter-heavy dishes",
+  "Cream sauces",
+  "Packaged soups",
+  "Cookies",
+  "Donuts",
+  "Milkshakes with added sugar",
+  "Sugary fruit juices",
+  "Packaged biscuits",
+  "White rice",
+  "Margarine","trans fats",
+  "Packaged baked goods","high sugar",
+  "Nachos with processed cheese",
+  "Chocolate bars with high sugar",
+  "Fried chicken","fast food",
+  "Excess paneer","fried","creamy dishes",
+  "High-fat gravies","butter chicken","cream curries",
+  "Flavored yogurt",
+  "Sweetened condensed milk",
+  "Canned fruits in syrup",
+  "Flavored sodas","sodas","cola","lemon soda",
+  "Ketchup",
+  "Packaged mayonnaise",
+  "Microwave popcorn","popcorn",
+  "Processed peanut butter",
+  "Milk chocolate","Milk chocolate",
+  "Artificial sweeten","sweets","sweet",
+  "Packaged energy bars",
+  "Sugary smoothies",
+  "Cup noodles",
+  "Packaged instant desserts","desserts","pudding mixes", "custards"
+];
+
+
+
+// NEW: "Knowledge base" of diet tips for each symptom
+const symptomDietSuggestions = {
+  'Cramps': {
+    title: 'Soothing Foods for Cramps (Magnesium-Rich)',
+    tip: 'Focus on foods rich in magnesium, like leafy greens, nuts, seeds, and dark chocolate to help relax muscles.'
+  },
+  'Bloating': {
+    title: 'De-bloating Foods (Potassium & Hydration)',
+    tip: 'Incorporate potassium-rich foods like bananas and sweet potatoes, and drink ginger or peppermint tea to reduce water retention.'
+  },
+  'Fatigue': {
+    title: 'Energy-Boosting Foods (Iron & Complex Carbs)',
+    tip: 'Combat tiredness with iron-rich foods like lentils and spinach, paired with complex carbs like quinoa or oats for sustained energy.'
+  },
+  'Headaches': {
+    title: 'Headache-Relief Foods (Hydration & Magnesium)',
+    tip: 'Stay hydrated with water-rich foods like cucumber and watermelon. Magnesium from almonds can also help prevent headaches.'
+  },
+  'Mood Swings': {
+    title: 'Mood-Stabilizing Foods (Omega-3s & B Vitamins)',
+    tip: 'Include sources of omega-3s like salmon or walnuts, and B vitamins from eggs and legumes to support stable energy and mood.'
+  }
+};
+
+
+function HealthEducation() {
+  const [selectedSymptoms, setSelectedSymptoms] = useState([]);
+  const [dietPlan, setDietPlan] = useState('');
+  const [isPlanLoading, setIsPlanLoading] = useState(false);
+  const [question, setQuestion] = useState('');
+  const [answer, setAnswer] = useState('');
+  const [isAnswerLoading, setIsAnswerLoading] = useState(false);
+
+  // NEW: Function to build a unique plan based on selections
+  const generateSymptomSpecificPlan = (symptoms) => {
+    let plan = `Here is a gentle meal plan to help with ${symptoms.join(' and ')}:\n\n`;
+    
+    symptoms.forEach(symptom => {
+      if (symptomDietSuggestions[symptom]) {
+        const suggestion = symptomDietSuggestions[symptom];
+        plan += `**For ${symptom}: ${suggestion.title}**\n`;
+        plan += `${suggestion.tip}\n\n`;
+      }
+    });
+
+    // plan += `---\n**Disclaimer:** This is a sample suggestion and not medical advice. Please consult a healthcare professional for personalized guidance.`;
+    return plan;
+  };
+
+  const handleSymptomChange = (symptomId) => {
+    setSelectedSymptoms(prev =>
+      prev.includes(symptomId)
+        ? prev.filter(id => id !== symptomId)
+        : [...prev, symptomId]
+    );
+  };
+
+  const handleGeneratePlan = async () => {
+    if (selectedSymptoms.length === 0) {
+      alert('Please select at least one symptom.');
+      return;
+    }
+    
+    setIsPlanLoading(true);
+    setDietPlan('');
+    
+    setTimeout(() => {
+      // CHANGED: Now calls the new dynamic function instead of using a static string
+      const exampleResponse = generateSymptomSpecificPlan(selectedSymptoms);
+      setDietPlan(exampleResponse);
+      setIsPlanLoading(false);
+    }, 1500); // Reduced delay for a quicker feel
+  };
+
+  const handleAskQuestion = async (e) => {
+    e.preventDefault();
+    if (!question.trim()) return;
+
+    setIsAnswerLoading(true);
+    setAnswer('');
+    
+    setTimeout(() => {
+      const exampleAnswer = `
+For "${question}", it's often recommended to focus on whole foods and proper hydration.
+     `;
+      setAnswer(exampleAnswer);
+      setIsAnswerLoading(false);
+    }, 1500);
+  };
+
+  return (
+    <div className="health-education-container">
+      <header className="he-header">
+        <h1>Your Menstrual Health Guide</h1>
+        <p>Get personalized diet tips and answers to your questions, powered by AI.</p>
+      </header>
+
+      <div className="he-main-content">
+        <section className="he-section">
+          <h2>Symptom-Based Diet Planner</h2>
+          <p>Select your primary symptoms to get a sample meal plan.</p>
+          <div className="symptom-checkboxes">
+            {commonSymptoms.map(symptom => (
+              <label key={symptom.id} className="symptom-label">
+                <input
+                  type="checkbox"
+                  checked={selectedSymptoms.includes(symptom.label)}
+                  onChange={() => handleSymptomChange(symptom.label)}
+                />
+                {symptom.label}
+              </label>
+            ))}
+          </div>
+          <button onClick={handleGeneratePlan} disabled={isPlanLoading}>
+            {isPlanLoading ? 'Generating...' : 'Get My Diet Plan'}
+          </button>
+          {isPlanLoading && <div className="loader"></div>}
+          {dietPlan && (
+            <div className="response-box">
+              <div>{dietPlan}</div>
+            </div>
+          )}
+        </section>
+
+        <section className="he-section">
+          <h2>Ask a Question</h2>
+          <p>Have a general question about menstrual health or nutrition? Ask below.</p>
+          <form onSubmit={handleAskQuestion} className="qa-form">
+            <input
+              type="text"
+              value={question}
+              onChange={(e) => setQuestion(e.target.value)}
+              placeholder="e.g., What foods are good for energy?"
+              className="qa-input"
+            />
+            <button type="submit" disabled={isAnswerLoading}>
+              {isAnswerLoading ? 'Thinking...' : 'Ask'}
+            </button>
+          </form>
+          {isAnswerLoading && <div className="loader"></div>}
+          {answer && (
+            <div className="response-box">
+              <p>{answer}</p>
+            </div>
+          )}
+        </section>
+      </div>
+
+      <footer className="he-disclaimer">
+        <p><strong>Important:</strong> The information provided by this tool for educational purposes only. It is not a substitute for professional medical advice, diagnosis, or treatment. Always seek the advice of your physician or other qualified health provider with any questions you may have regarding a medical condition.</p>
+      </footer>
+    </div>
+  );
+}
+
+export default HealthEducation;
